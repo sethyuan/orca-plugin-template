@@ -548,6 +548,13 @@ Optional configuration for the request.
 Additional function tools to register for the AI model's use during
                             this conversation turn. Each tool follows the OpenAI function tool schema.
 
+###### sessionId?
+
+`string`
+
+Conversation identity sent to providers that need one to route requests
+                           (OpenCode Go). Keep it stable across the turns of one conversation.
+
 ###### Returns
 
 `Promise`\<`any`\>
@@ -600,6 +607,13 @@ Optional configuration for the request.
 
 Additional function tools to register for the AI model's use during
                             this conversation turn.
+
+###### sessionId?
+
+`string`
+
+Conversation identity sent to providers that need one to route requests
+                           (OpenCode Go). Keep it stable across the turns of one conversation.
 
 ###### Returns
 
@@ -3710,7 +3724,7 @@ const htmlContent = await orca.converters.blockConvert(
   { type: "myplugin.customBlock", data: { key: "value" } },
   block,
   true,
-  { exportRootId: block.id }
+  { exportRootIds: [block.id] }
 )
 ```
 
@@ -6276,6 +6290,22 @@ result view switcher.
 const hasTimelineView = !!orca.state.queryViews["myplugin.timeline"]
 ```
 
+###### recentlyVisited
+
+> **recentlyVisited**: `Pick`\<[`PanelHistory`](#panelhistory), `"view"` \| `"viewArgs"`\>[]
+
+Views visited in previous sessions, read from local storage the first time
+the global search opens. Only the search modal's "Recently visited" list
+uses it, merged with `panelBackHistory`; it never takes part in back or
+forward navigation.
+
+###### Example
+
+```ts
+// Everything the search modal lists as recently visited
+const recent = [...orca.state.recentlyVisited, ...orca.state.panelBackHistory]
+```
+
 ###### repo
 
 > **repo**: `string`
@@ -7877,6 +7907,13 @@ ID of the block that should be referenced
 
 Kind identifier for reference queries (6)
 
+##### negate?
+
+> `optional` **negate**: `boolean`
+
+Negate the condition: match blocks (or chains) that do **not** reference the block.
+Inside a chain group it means no block of the chain references it.
+
 ##### selfOnly?
 
 > `optional` **selfOnly**: `boolean`
@@ -8931,11 +8968,11 @@ Context for block conversion, used to track export scope.
 
 #### Properties
 
-##### exportRootId?
+##### exportRootIds?
 
-> `optional` **exportRootId**: [`DbId`](#dbid)
+> `optional` **exportRootIds**: [`DbId`](#dbid)[]
 
-The root block ID of the export scope
+The root block IDs of the export scope
 
 ##### getBlockById()?
 

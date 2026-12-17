@@ -88,6 +88,10 @@ Settings keys for the app. `orca.state.settings` uses these keys.
 
 > `readonly` **AutoPairing**: `58` = `58`
 
+##### BackupIntervalInHours
+
+> `readonly` **BackupIntervalInHours**: `70` = `70`
+
 ##### CachedEditorNum
 
 > `readonly` **CachedEditorNum**: `13` = `13`
@@ -172,6 +176,10 @@ Settings keys for the app. `orca.state.settings` uses these keys.
 
 > `readonly` **MapProvider**: `15` = `15`
 
+##### MaxBackupNum
+
+> `readonly` **MaxBackupNum**: `69` = `69`
+
 ##### MCPServerToken
 
 > `readonly` **MCPServerToken**: `50` = `50`
@@ -220,10 +228,6 @@ Settings keys for the app. `orca.state.settings` uses these keys.
 
 > `readonly` **S3SecretKey**: `34` = `34`
 
-##### S3SyncInterval
-
-> `readonly` **S3SyncInterval**: `36` = `36`
-
 ##### S3SyncOnQuit
 
 > `readonly` **S3SyncOnQuit**: `65` = `65`
@@ -235,6 +239,10 @@ Settings keys for the app. `orca.state.settings` uses these keys.
 ##### SearchHistory
 
 > `readonly` **SearchHistory**: `68` = `68`
+
+##### ShowPanelTabs
+
+> `readonly` **ShowPanelTabs**: `71` = `71`
 
 ##### ShowTagPropsOnFocus
 
@@ -363,6 +371,10 @@ These keys are used to store settings that are specific to a single repo.
 
 > `readonly` **AutoPairing**: `58` = `58`
 
+##### BackupIntervalInHours
+
+> `readonly` **BackupIntervalInHours**: `70` = `70`
+
 ##### CachedEditorNum
 
 > `readonly` **CachedEditorNum**: `13` = `13`
@@ -467,6 +479,10 @@ These keys are used to store settings that are specific to a single repo.
 
 > `readonly` **MapProvider**: `15` = `15`
 
+##### MaxBackupNum
+
+> `readonly` **MaxBackupNum**: `69` = `69`
+
 ##### MCPServerToken
 
 > `readonly` **MCPServerToken**: `50` = `50`
@@ -503,6 +519,24 @@ These keys are used to store settings that are specific to a single repo.
 
 > `readonly` **S3EnableSync**: `37` = `37`
 
+##### S3EncKey
+
+> `readonly` **S3EncKey**: `1007` = `1007`
+
+Hex key used to encrypt/decrypt this repo's S3 objects. Falls back to the built-in legacy key.
+
+##### S3EncKeyPending
+
+> `readonly` **S3EncKeyPending**: `1009` = `1009`
+
+A newly chosen key that only takes effect after the next successful upload.
+
+##### S3EncKeyPrev
+
+> `readonly` **S3EncKeyPrev**: `1008` = `1008`
+
+The key replaced by the most recent rotation, kept only so objects still encrypted with it stay readable.
+
 ##### S3Endpoint
 
 > `readonly` **S3Endpoint**: `32` = `32`
@@ -519,10 +553,6 @@ These keys are used to store settings that are specific to a single repo.
 
 > `readonly` **S3SecretKey**: `34` = `34`
 
-##### S3SyncInterval
-
-> `readonly` **S3SyncInterval**: `36` = `36`
-
 ##### S3SyncOnQuit
 
 > `readonly` **S3SyncOnQuit**: `65` = `65`
@@ -534,6 +564,10 @@ These keys are used to store settings that are specific to a single repo.
 ##### SearchHistory
 
 > `readonly` **SearchHistory**: `68` = `68`
+
+##### ShowPanelTabs
+
+> `readonly` **ShowPanelTabs**: `71` = `71`
 
 ##### ShowTagPropsOnFocus
 
@@ -578,3 +612,26 @@ These keys are used to store settings that are specific to a single repo.
 ##### WhiteboardLibraryItems
 
 > `readonly` **WhiteboardLibraryItems**: `41` = `41`
+
+***
+
+### S3EncKeyPrefix
+
+> `const` **S3EncKeyPrefix**: `"hex:"` = `"hex:"`
+
+Marks the stored form of `RepoKeys.S3EncKey*`. The repo config table declares
+its value column as INTEGER, so a key made of digits only would be coerced to
+a number (and corrupted) if it were stored bare.
+
+***
+
+### TextualSettingKeys
+
+> `const` **TextualSettingKeys**: `ReadonlySet`\<`number`\>
+
+Settings whose value is a string. Both config tables declare their value
+column as INTEGER, so a text value that looks like a number (`"123"`, a repo
+folder named `2024`) is silently turned into one by SQLite's column affinity.
+`settings-codec.ts` escapes the stored form for exactly these keys — anything
+not listed here keeps being stored verbatim, so numbers/booleans/JSON blobs and
+the `S3EncKey*` pair (which has its own `hex:` prefix) are not touched.

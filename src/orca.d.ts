@@ -249,6 +249,20 @@ export interface Orca {
     panelForwardHistory: PanelHistory[];
 
     /**
+     * Views visited in previous sessions, read from local storage the first time
+     * the global search opens. Only the search modal's "Recently visited" list
+     * uses it, merged with `panelBackHistory`; it never takes part in back or
+     * forward navigation.
+     *
+     * @example
+     * ```ts
+     * // Everything the search modal lists as recently visited
+     * const recent = [...orca.state.recentlyVisited, ...orca.state.panelBackHistory]
+     * ```
+     */
+    recentlyVisited: Pick<PanelHistory, "view" | "viewArgs">[];
+
+    /**
      * The root panel structure that defines the current layout of the application.
      * This contains all panels and their arrangement in rows and columns.
      *
@@ -526,14 +540,19 @@ export interface Orca {
      */
     filterInPages?: string;
 
-    /** Block highlighting data. `container` is stored via valtio `ref()`. */
+    /**
+     * Block highlighting data. DOM nodes are stored via valtio `ref()`.
+     * Geometry is NOT stored: it is derived at render time from
+     * `startEl`/`endEl` relative to `origin` (see
+     * `computeBlockHighlightGeometry`), so it stays correct when the layout
+     * shifts while a highlight is active.
+     */
     blockHighlight: {
       container: HTMLElement;
+      origin: HTMLElement;
       type: "selection" | "drag";
-      top: string;
-      left: string;
-      width: string;
-      height: string;
+      startEl: HTMLElement;
+      endEl: HTMLElement;
     } | null;
   };
 
@@ -1928,7 +1947,7 @@ export interface Orca {
      *   { type: "myplugin.customBlock", data: { key: "value" } },
      *   block,
      *   true,
-     *   { exportRootId: block.id }
+     *   { exportRootIds: [block.id] }
      * )
      * ```
      */
@@ -4588,6 +4607,8 @@ export interface Orca {
      * @param options - Optional configuration for the request.
      * @param options.extraTools - Additional function tools to register for the AI model's use during
      *                             this conversation turn. Each tool follows the OpenAI function tool schema.
+     * @param options.sessionId - Conversation identity sent to providers that need one to route requests
+     *                            (OpenCode Go). Keep it stable across the turns of one conversation.
      * @returns A Promise resolving to the full chat completion response object, augmented with an
      *          optional `_request_id` field for tracing purposes.
      *
@@ -4604,6 +4625,7 @@ export interface Orca {
       messages: ChatCompletionMessageParam[],
       options?: {
         extraTools?: OpenAI.Chat.Completions.ChatCompletionFunctionTool[];
+        sessionId?: string;
       },
     ) => Promise<
       OpenAI.Chat.Completions.ChatCompletion & { _request_id?: string | null }
@@ -4622,6 +4644,8 @@ export interface Orca {
      * @param options - Optional configuration for the request.
      * @param options.extraTools - Additional function tools to register for the AI model's use during
      *                             this conversation turn.
+     * @param options.sessionId - Conversation identity sent to providers that need one to route requests
+     *                            (OpenCode Go). Keep it stable across the turns of one conversation.
      * @returns An AsyncGenerator yielding streamed deltas. Each yielded object contains either
      *          `content`, `role`, `function_call`, or `tool_calls` fields as produced by the model,
      *          plus a `reasoning_content` string for models that expose chain-of-thought tokens.
@@ -4647,6 +4671,7 @@ export interface Orca {
       controller: AbortController,
       options?: {
         extraTools?: OpenAI.Chat.Completions.ChatCompletionFunctionTool[];
+        sessionId?: string;
       },
     ) => AsyncGenerator<
       OpenAI.Chat.Completions.ChatCompletionChunk.Choice.Delta & {
@@ -4749,6 +4774,8 @@ export type APIMsg =
   | "upload-assets"
   /** Perform OCR on an image. */
   | "image-ocr"
+  /** Imports a Markdown file: copies its local assets into the repo's `assets` and returns the rewritten Markdown. */
+  | "import-markdown"
   | string;
 
 /** Props for the ContextMenu component */
@@ -5422,8 +5449,8 @@ export type BlockForConversion = {
  * Context for block conversion, used to track export scope.
  */
 export type ConvertContext = {
-  /** The root block ID of the export scope */
-  exportRootId?: DbId;
+  /** The root block IDs of the export scope */
+  exportRootIds?: DbId[];
   /** Resolve a block from a temporary conversion context before falling back to global state. */
   getBlockById?: (blockId: DbId) => Block | undefined;
   /** Resolve an inline reference from a temporary conversion context before hitting the backend. */
@@ -5969,6 +5996,11 @@ export interface QueryRef2 {
   blockId?: DbId;
   /** Only show direct references, not references to included tags */
   selfOnly?: boolean;
+  /**
+   * Negate the condition: match blocks (or chains) that do **not** reference the block.
+   * Inside a chain group it means no block of the chain references it.
+   */
+  negate?: boolean;
 }
 
 /**

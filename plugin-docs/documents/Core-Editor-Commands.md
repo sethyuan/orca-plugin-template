@@ -338,6 +338,7 @@ await orca.commands.invokeEditorCommand(
   - `3` (`RefType.RefData`): A reference via reference data.
   - `4` (`RefType.Media`): A reference via a media block, such as a whiteboard, PDF or EPUB.
   - `5` (`RefType.Mirror`): A reference from a mirror block to its source block.
+  - `999` (`RefType.Custom`): A custom reference type for plugin-defined references.
 - `alias?: string`: An optional alias for this specific reference instance (often used with `RefType.Property`).
 - **Usage**: Establishes relationships between blocks, like properties or embeds.
 
@@ -2446,7 +2447,7 @@ await orca.commands.invokeEditorCommand("core.editor.toggleGoTo", cursor);
 
 ### `core.editor.openAIAssistant`
 
-- **Description**: Opens the AI assistant of the current editor.
+- **Description**: Opens the AI assistant of the current editor in a panel on the side.
 - **Usage**: A plain command (no editor context argument): it acts on the active panel.
 
 ```typescript

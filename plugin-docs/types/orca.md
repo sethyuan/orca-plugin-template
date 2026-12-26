@@ -217,7 +217,8 @@ ID of the block being referenced
 
 > **type**: `number`
 
-Type code for the reference
+Type code for the reference (`RefType`): 1 inline, 2 property, 3 ref data,
+4 media, 5 mirror, 999 custom.
 
 ***
 
@@ -455,6 +456,12 @@ The block's content fragments, or null if no content
 > **id**: `number`
 
 The block ID
+
+***
+
+### InstalledPluginManifest
+
+Metadata read from an installed plugin folder's package.json.
 
 ***
 
@@ -4944,6 +4951,22 @@ const keys = await orca.plugins.getDataKeys("my-plugin")
 console.log("Stored data keys:", keys)
 ```
 
+###### getInstalledPluginManifests()
+
+> **getInstalledPluginManifests**(`ids`): `Promise`\<`Record`\<`string`, [`InstalledPluginManifest`](#installedpluginmanifest)\>\>
+
+Reads manifests of installed plugins from their local plugin folders.
+
+###### Parameters
+
+###### ids
+
+`string`[]
+
+###### Returns
+
+`Promise`\<`Record`\<`string`, [`InstalledPluginManifest`](#installedpluginmanifest)\>\>
+
 ###### getInstalledVersions()
 
 > **getInstalledVersions**(`ids`): `Promise`\<`Record`\<`string`, `string`\>\>
@@ -8973,6 +8996,14 @@ Context for block conversion, used to track export scope.
 > `optional` **exportRootIds**: [`DbId`](#dbid)[]
 
 The root block IDs of the export scope
+
+##### fromSelection?
+
+> `optional` **fromSelection**: `boolean`
+
+True when the converted content is only a selection/fragment of `block`
+rather than the block itself (e.g. copying a text selection). Converters
+must not append block-level decorations such as tags in that case.
 
 ##### getBlockById()?
 

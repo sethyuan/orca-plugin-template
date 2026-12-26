@@ -338,6 +338,10 @@ Types used for references.
 
 #### Type Declaration
 
+##### Custom
+
+> `readonly` **Custom**: `999` = `999`
+
 ##### Inline
 
 > `readonly` **Inline**: `1` = `1`

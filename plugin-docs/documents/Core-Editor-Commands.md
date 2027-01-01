@@ -48,6 +48,27 @@ const newBlockId = await orca.commands.invokeEditorCommand(
 );
 ```
 
+### `core.editor.insertHiddenBlock`
+
+- **Description**: Inserts a new hidden child block under the given parent block. A hidden block has a `parent` but is not listed in the parent's `children`: it is not rendered with the parent, is excluded from the block tree and the headings outline, while its own children are normal blocks. The call is undoable.
+- **Parameters**:
+- `parentId: DbId`: The ID of the parent block the hidden block belongs to.
+- `content?: ContentFragment[]`: Optional initial content for the new block.
+- `repr?: Repr`: Optional representation type for the block (defaults to `{ type: "text" }`).
+- `created?: Date`: Optional creation timestamp.
+- `modified?: Date`: Optional modification timestamp.
+- **Usage**: Stores auxiliary data as hidden child blocks. The built-in note annotation keeps a note's content in a hidden child block and points at it from a content fragment `{ f: "note", fa: { bid } }` (`bid` is the hidden block's ID).
+
+```typescript
+// Create a hidden child block under block 123
+const hiddenBlockId = await orca.commands.invokeEditorCommand(
+  "core.editor.insertHiddenBlock",
+  null,
+  123,
+  [{ t: "t", v: "Note content" }],
+);
+```
+
 ### `core.editor.batchInsertText`
 
 - **Description**: Batch inserts multiple lines of text with reference to the given block. Each line becomes a new block.
@@ -394,11 +415,9 @@ if (blockRef) {
 ```typescript
 const refId = orca.state.blocks[801]?.refs[0]?.id;
 if (refId != null) {
-  await orca.commands.invokeEditorCommand(
-    "core.editor.deleteRef",
-    null,
-    { refId },
-  );
+  await orca.commands.invokeEditorCommand("core.editor.deleteRef", null, {
+    refId,
+  });
 }
 ```
 
@@ -596,7 +615,7 @@ await orca.commands.invokeEditorCommand("core.editor.newRootChild", cursor);
 - **Parameters**:
 - `moveCursor: boolean`: Whether to move the cursor to the new block after creation.
 - `id?: DbId`: Optional block ID to insert before, if cursor is not specified.
-- **Usage**: Adds a new block above the current one.
+- **Usage**: Adds a new block above the current one. The new block follows the current block's type: `ol`/`ul`/`task` keep their type (a new task starts unchecked, and `fold`/`lf`/`state` are not copied), a `heading` keeps its level (including an auto heading), and every other type (code, containers, non-editable blocks) gets a plain `text` block.
 
 ```typescript
 // Insert a block before the current one and move cursor to it
@@ -613,7 +632,7 @@ await orca.commands.invokeEditorCommand(
 - **Parameters**:
 - `id?: DbId`: Optional block ID to append after, if cursor is not specified.
 - `forceAfter: boolean`: Force insertion after the block rather than as its first child.
-- **Usage**: Adds a new block below the current one or as its first child if the current block is a parent.
+- **Usage**: Adds a new block below the current one or as its first child if the current block is a parent. The new block follows the current block's type only for `ol`/`ul`/`task`/`quote` (a new task starts unchecked, and `fold`/`lf`/`state` are not copied); `heading` and every other type (code, containers, non-editable blocks) get a plain `text` block.
 
 ```typescript
 // Insert a block after the current one
@@ -973,10 +992,7 @@ await orca.commands.invokeEditorCommand(
 - **Usage**: Creates an Excalidraw canvas for sketching and free-form diagrams.
 
 ```typescript
-await orca.commands.invokeEditorCommand(
-  "core.editor.insertWhiteboard",
-  cursor,
-);
+await orca.commands.invokeEditorCommand("core.editor.insertWhiteboard", cursor);
 ```
 
 ### `core.editor.insertEPUB`
@@ -998,10 +1014,7 @@ await orca.commands.invokeEditorCommand("core.editor.insertEPUB", cursor);
 - **Usage**: Bulk-imports an existing Markdown document into the current page.
 
 ```typescript
-await orca.commands.invokeEditorCommand(
-  "core.editor.importMarkdown",
-  cursor,
-);
+await orca.commands.invokeEditorCommand("core.editor.importMarkdown", cursor);
 ```
 
 ### `core.editor.createAndGoEmptyBlock`
@@ -1324,7 +1337,10 @@ await orca.commands.invokeEditorCommand(
 - **Usage**: Applies the default color wavy underline to selected text, or inserts wavy underline formatting at cursor position.
 
 ```typescript
-await orca.commands.invokeEditorCommand("core.editor.formatUnderlineWavy", cursor);
+await orca.commands.invokeEditorCommand(
+  "core.editor.formatUnderlineWavy",
+  cursor,
+);
 ```
 
 ### `core.editor.formatUnderlineWavyCustomColor`
@@ -1621,6 +1637,17 @@ await orca.commands.invokeEditorCommand(
 await orca.commands.invokeEditorCommand("core.editor.clearFormatting", cursor);
 ```
 
+### `core.editor.addNote`
+
+- **Description**: Adds a note to the selected text inside one block: creates a hidden child block under that block, gives it an empty child block to hold the note's content, formats the selection as `{ f: "note", fa: { bid } }` and opens the note preview in interactive mode so the note can be typed as normal blocks.
+- **Parameters**: None (uses the current selection; the selection must stay inside one block).
+- **Usage**: The note's content is the hidden block's children. Hovering a note fragment previews those children; copy, paste, split and cross-repo copy clone the hidden note block and repoint `fa.bid`.
+- **Errors**: Notifies and does nothing when the selection spans blocks or already has a note.
+
+```typescript
+await orca.commands.invokeTopEditorCommand("core.editor.addNote", null);
+```
+
 ### `core.editor.selectAll`
 
 - **Description**: Selects all text in the current block or, if already selected, all blocks in the document.
@@ -1704,10 +1731,7 @@ await orca.commands.invokeEditorCommand("core.editor.makeHeading4", cursor);
 - **Usage**: Turns blocks into headings without having to pick an explicit level.
 
 ```typescript
-await orca.commands.invokeEditorCommand(
-  "core.editor.makeHeadingAuto",
-  cursor,
-);
+await orca.commands.invokeEditorCommand("core.editor.makeHeadingAuto", cursor);
 ```
 
 ### `core.editor.makeNumberedList`
@@ -2044,7 +2068,11 @@ await orca.commands.invokeEditorCommand("core.editor.copyBlockLink", cursor);
 await orca.commands.invokeEditorCommand("core.editor.copy.md", cursor);
 
 // Copy specific blocks as Markdown
-await orca.commands.invokeEditorCommand("core.editor.copy.md", null, [123, 124]);
+await orca.commands.invokeEditorCommand(
+  "core.editor.copy.md",
+  null,
+  [123, 124],
+);
 ```
 
 ### `core.editor.foldAll`
@@ -2406,6 +2434,15 @@ orca.commands.invokeCommand("core.editor.side.openBlockGraph");
 
 ```typescript
 orca.commands.invokeCommand("core.editor.openMindMap");
+```
+
+### `core.editor.openInsight`
+
+- **Description**: Opens Insights in the bottom query area of the current editor (switches to the Insights tab and scrolls to it). The seed is always the editor panel's root block together with its sub-blocks.
+- **Usage**: A plain command (no editor context argument): it reveals the semantic association results for the current editor's root block.
+
+```typescript
+orca.commands.invokeCommand("core.editor.openInsight");
 ```
 
 ### `core.editor.openBlockInNewWindow`

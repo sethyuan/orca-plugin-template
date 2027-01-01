@@ -235,6 +235,10 @@ These commands copy the current editor selection into Orca's clipboard buffer so
   - Description: Rebuilds the index text for all blocks and then rebuilds the search index
   - Parameters: None
 
+- `core.insight.rebuildIndex`
+  - Description: Rebuilds the insights (semantic association) embedding index in the background. Requires the embedding service to be configured and sends all eligible block text to it again
+  - Parameters: None
+
 ### S3 Sync Commands
 
 - `core.s3.sync`

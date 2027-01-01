@@ -52,6 +52,22 @@ Settings keys for the app. `orca.state.settings` uses these keys.
 
 > `readonly` **AIContinueWritingPresets**: `23` = `23`
 
+##### AIEmbeddingAPIKey
+
+> `readonly` **AIEmbeddingAPIKey**: `73` = `73`
+
+##### AIEmbeddingBaseURL
+
+> `readonly` **AIEmbeddingBaseURL**: `72` = `72`
+
+##### AIEmbeddingDimensions
+
+> `readonly` **AIEmbeddingDimensions**: `75` = `75`
+
+##### AIEmbeddingModel
+
+> `readonly` **AIEmbeddingModel**: `74` = `74`
+
 ##### AIModel
 
 > `readonly` **AIModel**: `22` = `22`
@@ -335,6 +351,22 @@ These keys are used to store settings that are specific to a single repo.
 
 > `readonly` **AIContinueWritingPresets**: `23` = `23`
 
+##### AIEmbeddingAPIKey
+
+> `readonly` **AIEmbeddingAPIKey**: `73` = `73`
+
+##### AIEmbeddingBaseURL
+
+> `readonly` **AIEmbeddingBaseURL**: `72` = `72`
+
+##### AIEmbeddingDimensions
+
+> `readonly` **AIEmbeddingDimensions**: `75` = `75`
+
+##### AIEmbeddingModel
+
+> `readonly` **AIEmbeddingModel**: `74` = `74`
+
 ##### AIModel
 
 > `readonly` **AIModel**: `22` = `22`
@@ -454,6 +486,12 @@ These keys are used to store settings that are specific to a single repo.
 ##### HourSystem
 
 > `readonly` **HourSystem**: `9` = `9`
+
+##### InsightConsent
+
+> `readonly` **InsightConsent**: `1010` = `1010`
+
+Signature of the embedding config the user agreed to send block text to.
 
 ##### JournalCustomQueries
 

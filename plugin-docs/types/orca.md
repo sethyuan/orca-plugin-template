@@ -45,6 +45,14 @@ Optional array of content fragments for rich text content
 
 Timestamp when the block was created
 
+##### hidden?
+
+> `optional` **hidden**: `boolean`
+
+`true` for a hidden child block: it has a `parent` but is not listed in the parent's
+`children` (and is excluded from the block tree, headings outline, etc.). Notes store
+their content in a hidden child block of the annotated block.
+
 ##### id
 
 > **id**: `number`
@@ -6404,6 +6412,13 @@ if (orca.state.settingsOpened) {
 }
 ```
 
+###### settingsSection?
+
+> `optional` **settingsSection**: `string`
+
+Settings section to select the next time the settings panel opens (e.g. `"ai"`).
+Cleared by the settings panel once applied.
+
 ###### shortcuts
 
 > **shortcuts**: `Record`\<`string`, `string` \| `undefined`\>
@@ -7051,7 +7066,7 @@ await orca.utils.setSelectionFromCursorData(cursorData);
 
 ###### showBlockPreview()
 
-> **showBlockPreview**: (`blockId`, `refElement?`, `rect?`, `interactive?`, `blockEditorActive?`) => () => `void`
+> **showBlockPreview**: (`blockId`, `refElement?`, `rect?`, `interactive?`, `blockEditorActive?`, `options?`) => () => `void` & `object`
 
 Shows a preview popup for a specific block.
 
@@ -7087,15 +7102,31 @@ Whether the preview should be interactive (allow editing).
 
 Whether the preview should render with block editor context active (default: false).
 
+###### options?
+
+Optional preview options: `childrenOnly` (render only the block's children), `editingToolbar` (extra toolbar shown in interactive mode), `onClose` / `onClosed` callbacks.
+
+###### childrenOnly?
+
+`boolean`
+
+###### editingToolbar?
+
+`ReactNode`
+
+###### onClose?
+
+() => `void`
+
+###### onClosed?
+
+() => `void`
+
 ###### Returns
 
-A function that, when called, will close the preview.
+() => `void` & `object`
 
-> (): `void`
-
-###### Returns
-
-`void`
+A close function; it also has `setInteractive(value)` to switch the shown preview between read-only and interactive mode.
 
 ###### Example
 
@@ -7103,7 +7134,8 @@ A function that, when called, will close the preview.
 // Show a preview when hovering over a link
 const close = orca.utils.showBlockPreview(12345, linkElement)
 
-// Close it later
+// Switch to interactive editing and close it later
+close.setInteractive(true)
 close()
 ```
 
